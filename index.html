@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Frenchie Bunch</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #FAFAF7;
+    --white: #FFFFFF;
+    --blue: #C2D9F5;
+    --blue-dark: #2E6BAD;
+    --mint: #C5E8D8;
+    --mint-dark: #4A9E7C;
+    --sun: #FAD98A;
+    --sun-dark: #C8900A;
+    --sky: #BEE0F5;
+    --lavender: #DDD4F5;
+    --peach: #FDDBC2;
+    --ink: #2A2826;
+    --muted: #7A7571;
+    --border: rgba(42,40,38,0.10);
+    --radius: 20px;
+    --shadow: 0 4px 32px rgba(42,40,38,0.08);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  /* NAV */
+  nav {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .nav-links { display: flex; gap: 0; list-style: none; }
+  .nav-links a {
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    padding: 8px 14px;
+    border-radius: 50px;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--ink); background: var(--cream); }
+
+  /* PAGES */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* HERO */
+  .hero {
+    text-align: center;
+    padding: 5rem 2rem 4rem;
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    background: var(--blue);
+    border-radius: 50%;
+    opacity: 0.35;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: -80px;
+    width: 350px; height: 350px;
+    background: var(--mint);
+    border-radius: 50%;
+    opacity: 0.3;
+  }
+  .hero-content { position: relative; z-index: 1; }
+  .hero-badge {
+    display: inline-block;
+    background: var(--blue);
+    color: #1A4E8A;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 6px 18px;
+    border-radius: 50px;
+    margin-bottom: 1.5rem;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    line-height: 1.15;
+    color: var(--ink);
+    margin-bottom: 1.25rem;
+  }
+  .hero h1 em { font-style: italic; color: var(--blue-dark); }
+  .hero p { font-size: 1.1rem; color: var(--muted); max-width: 520px; margin: 0 auto 2.5rem; }
+  .hero-ctas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  .btn {
+    padding: 12px 28px;
+    border-radius: 50px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+  }
+  .btn-primary { background: var(--ink); color: var(--white); }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(42,40,38,0.25); }
+  .btn-outline { background: transparent; color: var(--ink); border: 1.5px solid var(--ink); }
+  .btn-outline:hover { background: var(--ink); color: var(--white); }
+
+  /* DOG CHIPS */
+  .dog-preview-strip {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 3rem;
+    flex-wrap: wrap;
+    padding: 0 1rem;
+    position: relative;
+    z-index: 1;
+  }
+  .dog-chip {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 50px;
+    padding: 8px 18px 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: var(--shadow);
+  }
+  .dog-chip:hover { transform: translateY(-3px); box-shadow: 0 8px 30px rgba(42,40,38,0.14); }
+  .dog-chip-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+  .dog-chip-name { font-weight: 500; font-size: 0.875rem; color: var(--ink); }
+
+  /* SECTIONS */
+  .section { padding: 4rem 2rem; max-width: 1100px; margin: 0 auto; }
+  .section-header {
+    margin-bottom: 2.5rem;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .section-header h2 { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: var(--ink); }
+  .section-header a { font-size: 0.875rem; color: var(--muted); text-decoration: none; cursor: pointer; font-weight: 500; }
+  .section-header a:hover { color: var(--ink); }
+
+  /* DOG CARDS */
+  .dogs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+  .dog-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.25s;
+    box-shadow: var(--shadow);
+  }
+  .dog-card:hover { transform: translateY(-6px); box-shadow: 0 16px 48px rgba(42,40,38,0.13); }
+  .dog-card-photo {
+    height: 180px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 5rem;
+    position: relative;
+  }
+  .dog-card-role {
+    position: absolute; top: 10px; right: 10px;
+    font-size: 0.65rem; font-weight: 500;
+    padding: 3px 10px; border-radius: 50px;
+  }
+  .dog-card-body { padding: 1.25rem; }
+  .dog-card-body h3 { font-family: 'Playfair Display', serif; font-size: 1.2rem; margin-bottom: 2px; }
+  .dog-card-body .descriptor { font-size: 0.78rem; color: var(--muted); font-style: italic; margin-bottom: 0.6rem; }
+  .dog-card-body p { font-size: 0.82rem; color: var(--muted); margin-bottom: 0.75rem; }
+  .traits-row { display: flex; flex-wrap: wrap; gap: 4px; }
+  .trait {
+    display: inline-block;
+    font-size: 0.67rem; font-weight: 500;
+    padding: 3px 9px; border-radius: 50px;
+  }
+
+  /* GALLERY */
+  .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+  .gallery-item {
+    border-radius: 16px;
+    overflow: hidden;
+    aspect-ratio: 1;
+    cursor: pointer;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 5rem;
+    transition: transform 0.2s;
+    border: 1px solid var(--border);
+  }
+  .gallery-item:hover { transform: scale(1.03); }
+  .gallery-item.wide { grid-column: span 2; aspect-ratio: 2/1; font-size: 7rem; }
+  .gallery-caption {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: linear-gradient(transparent, rgba(42,40,38,0.55));
+    color: white;
+    font-size: 0.78rem;
+    padding: 1.5rem 1rem 0.75rem;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .gallery-item:hover .gallery-caption { opacity: 1; }
+
+  /* BLOG */
+  .blog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; }
+  .post-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    transition: all 0.25s;
+    cursor: pointer;
+  }
+  .post-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(42,40,38,0.13); }
+  .post-card-banner { height: 160px; display: flex; align-items: center; justify-content: center; font-size: 5rem; }
+  .post-card-body { padding: 1.25rem; }
+  .post-card-meta { display: flex; align-items: center; gap: 8px; font-size: 0.75rem; color: var(--muted); margin-bottom: 0.5rem; flex-wrap: wrap; }
+  .post-tag { padding: 2px 10px; border-radius: 50px; font-size: 0.72rem; font-weight: 500; }
+  .post-card-body h3 { font-family: 'Playfair Display', serif; font-size: 1.15rem; margin-bottom: 0.5rem; line-height: 1.35; }
+  .post-card-body p { font-size: 0.85rem; color: var(--muted); }
+
+  /* FILTER BUTTONS */
+  .filter-btn {
+    padding: 7px 18px; border-radius: 50px;
+    border: 1.5px solid var(--border);
+    background: var(--white);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem; font-weight: 500;
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+  .filter-btn:hover, .filter-btn.active { border-color: var(--ink); background: var(--ink); color: var(--white); }
+
+  /* BEAUTIFULLY DIFFERENT */
+  .diff-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-bottom: 2rem; }
+  .diff-card { background: var(--cream); border-radius: var(--radius); padding: 1.75rem; border: 1px solid var(--border); }
+  .diff-card h3 { font-family: 'Playfair Display', serif; font-size: 1.15rem; color: var(--ink); margin-bottom: 0.5rem; }
+  .diff-card p { font-size: 0.85rem; color: var(--muted); line-height: 1.7; }
+  .health-badge { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; font-weight: 500; color: #2D6B1A; margin-top: 1rem; }
+  .health-dot { width: 8px; height: 8px; border-radius: 50%; background: #4CAF50; flex-shrink: 0; }
+
+  .phil-box {
+    background: #EAF5E4; border-radius: var(--radius);
+    padding: 1.75rem 2rem; border: 1px solid rgba(45,107,26,0.15);
+    display: flex; gap: 1.25rem; align-items: flex-start; flex-wrap: wrap;
+    margin-bottom: 2rem;
+  }
+
+  .quirks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  .quirk-item { text-align: center; padding: 1.1rem; background: var(--cream); border-radius: 14px; }
+  .quirk-item .quirk-icon { font-size: 1.75rem; margin-bottom: 0.4rem; }
+  .quirk-item .quirk-title { font-size: 0.8rem; font-weight: 500; color: var(--ink); margin-bottom: 0.25rem; }
+  .quirk-item .quirk-desc { font-size: 0.72rem; color: var(--muted); }
+
+  /* ABOUT */
+  .about-layout { display: grid; grid-template-columns: 1fr 1.5fr; gap: 3rem; align-items: center; }
+  .about-photo {
+    background: var(--blue); border-radius: var(--radius);
+    aspect-ratio: 3/4; display: flex; align-items: center; justify-content: center;
+    font-size: 8rem; border: 1px solid var(--border);
+  }
+  .about-text h2 { font-family: 'Playfair Display', serif; font-size: 2.2rem; margin-bottom: 1rem; line-height: 1.25; }
+  .about-text p { color: var(--muted); margin-bottom: 1rem; }
+  .stats-row { display: flex; gap: 24px; margin-top: 2rem; flex-wrap: wrap; }
+  .stat-number { font-family: 'Playfair Display', serif; font-size: 2.5rem; font-weight: 700; color: var(--ink); line-height: 1; }
+  .stat-label { font-size: 0.78rem; color: var(--muted); font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 4px; }
+
+  /* FOOTER */
+  footer { background: var(--ink); color: var(--cream); text-align: center; padding: 2.5rem 2rem; }
+  footer .footer-logo { font-family: 'Playfair Display', serif; font-size: 1.4rem; margin-bottom: 0.5rem; }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(42,40,38,0.65); z-index: 1000;
+    align-items: center; justify-content: center;
+    padding: 1.5rem; backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--white); border-radius: 24px;
+    max-width: 540px; width: 100%;
+    animation: slideUp 0.3s ease;
+    max-height: 90vh; overflow-y: auto;
+  }
+  @keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .modal-header { padding: 1.75rem 1.75rem 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+  .modal-header h3 { font-family: 'Playfair Display', serif; font-size: 1.6rem; }
+  .modal-close {
+    background: var(--cream); border: none; width: 36px; height: 36px; border-radius: 50%;
+    cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; color: var(--ink); transition: background 0.2s;
+  }
+  .modal-close:hover { background: var(--blue); }
+  .modal-body { padding: 1.5rem 1.75rem 1.75rem; }
+  .modal-photo { width: 100%; height: 200px; display: flex; align-items: center; justify-content: center; font-size: 5rem; border-radius: 16px; margin-bottom: 1.25rem; }
+  .modal-descriptor { font-size: 0.82rem; color: var(--muted); font-style: italic; margin-bottom: 0.75rem; }
+  .modal-bio { font-size: 0.9rem; color: var(--muted); line-height: 1.75; margin-bottom: 1.25rem; }
+  .detail-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 0.875rem; }
+  .detail-row:last-child { border-bottom: none; }
+  .detail-label { color: var(--muted); font-weight: 500; }
+  .detail-value { font-weight: 500; }
+
+  /* RESPONSIVE */
+  @media (max-width: 700px) {
+    .about-layout { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 2.2rem; }
+    nav { padding: 0 1rem; }
+    .section { padding: 2.5rem 1.25rem; }
+    .nav-links a { padding: 8px 10px; font-size: 0.8rem; }
+    .gallery-item.wide { grid-column: span 1; aspect-ratio: 1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAVIGATION -->
+<nav>
+  <div class="nav-logo">
+    <span style="font-size:1.5rem">🐾</span>
+    <span>The Frenchie Bunch</span>
+  </div>
+  <ul class="nav-links">
+    <li><a onclick="showPage('home')" class="active" id="nav-home">Home</a></li>
+    <li><a onclick="showPage('dogs')" id="nav-dogs">Our Dogs</a></li>
+    <li><a onclick="showPage('gallery')" id="nav-gallery">Gallery</a></li>
+    <li><a onclick="showPage('different')" id="nav-different">Beautifully Different</a></li>
+    <li><a onclick="showPage('journal')" id="nav-journal">Journal</a></li>
+    <li><a onclick="showPage('about')" id="nav-about">About</a></li>
+  </ul>
+</nav>
+
+<!-- ===== HOME PAGE ===== -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-content">
+      <div class="hero-badge">Six Frenchies. Infinite Joy. 🐾</div>
+      <h1>Life with our<br><em>French Bulldogs</em></h1>
+      <p>Follow our daily adventures, shenanigans, and snuggles with six of the world's most lovable, one-of-a-kind dogs.</p>
+      <div class="hero-ctas">
+        <button class="btn btn-primary" onclick="showPage('dogs')">Meet the Gang</button>
+        <button class="btn btn-outline" onclick="showPage('different')">Why Different is Better</button>
+      </div>
+      <div class="dog-preview-strip">
+        <div class="dog-chip" onclick="openDogModal(0)"><div class="dog-chip-avatar" style="background:#FAD98A">🐕</div><span class="dog-chip-name">Crunchy</span></div>
+        <div class="dog-chip" onclick="openDogModal(1)"><div class="dog-chip-avatar" style="background:#C2D9F5">🐶</div><span class="dog-chip-name">Nugget</span></div>
+        <div class="dog-chip" onclick="openDogModal(2)"><div class="dog-chip-avatar" style="background:#BEE0F5">🐾</div><span class="dog-chip-name">Cookie</span></div>
+        <div class="dog-chip" onclick="openDogModal(3)"><div class="dog-chip-avatar" style="background:#C5E8D8">🐶</div><span class="dog-chip-name">Biscuit</span></div>
+        <div class="dog-chip" onclick="openDogModal(4)"><div class="dog-chip-avatar" style="background:#DDD4F5">🐕</div><span class="dog-chip-name">Oreo</span></div>
+        <div class="dog-chip" onclick="openDogModal(5)"><div class="dog-chip-avatar" style="background:#FDDBC2">🐾</div><span class="dog-chip-name">Guacamole</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <h2>Meet the family</h2>
+      <a onclick="showPage('dogs')">See all six →</a>
+    </div>
+    <div class="dogs-grid" id="home-dogs"></div>
+  </div>
+
+  <div class="section" style="padding-top:0">
+    <div class="section-header">
+      <h2>Latest from the journal</h2>
+      <a onclick="showPage('journal')">Read more →</a>
+    </div>
+    <div class="blog-grid" id="home-posts"></div>
+  </div>
+</div>
+
+<!-- ===== DOGS PAGE ===== -->
+<div id="page-dogs" class="page">
+  <div class="section">
+    <div class="section-header"><h2>Our six frenchies</h2></div>
+    <div style="margin-bottom:1rem;">
+      <span style="display:inline-block; background:#FAD98A; color:#7A5000; font-size:0.72rem; font-weight:500; padding:4px 14px; border-radius:50px; letter-spacing:0.06em; text-transform:uppercase; margin-right:8px;">The Parents</span>
+    </div>
+    <div class="dogs-grid" id="parent-dogs" style="margin-bottom:2.5rem;"></div>
+    <span style="display:inline-block; background:#C2D9F5; color:#1A4E8A; font-size:0.72rem; font-weight:500; padding:4px 14px; border-radius:50px; letter-spacing:0.06em; text-transform:uppercase; margin-bottom:1rem;">The Puppies</span>
+    <div class="dogs-grid" id="puppy-dogs"></div>
+    <div style="margin-top:3rem; background:var(--white); border-radius:var(--radius); padding:2rem; border:1px solid var(--border); text-align:center; box-shadow:var(--shadow);">
+      <div style="font-size:4rem; margin-bottom:1rem;">🐶🐕🐾🐶🐕🐾</div>
+      <h3 style="font-family:'Playfair Display',serif; font-size:1.6rem; margin-bottom:0.75rem;">The whole squad together</h3>
+      <p style="color:var(--muted); max-width:480px; margin:0 auto 1.25rem;">Six frenchies, one household, zero personal space — and we wouldn't have it any other way.</p>
+      <button class="btn btn-outline" onclick="showPage('gallery')">See group photos →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== GALLERY PAGE ===== -->
+<div id="page-gallery" class="page">
+  <div class="section">
+    <div class="section-header"><h2>Photo gallery</h2></div>
+    <div style="display:flex; gap:8px; margin-bottom:2rem; flex-wrap:wrap;">
+      <button class="filter-btn active" onclick="filterGallery('all', this)">All photos</button>
+      <button class="filter-btn" onclick="filterGallery('Crunchy', this)">Crunchy</button>
+      <button class="filter-btn" onclick="filterGallery('Nugget', this)">Nugget</button>
+      <button class="filter-btn" onclick="filterGallery('Cookie', this)">Cookie</button>
+      <button class="filter-btn" onclick="filterGallery('Biscuit', this)">Biscuit</button>
+      <button class="filter-btn" onclick="filterGallery('Oreo', this)">Oreo</button>
+      <button class="filter-btn" onclick="filterGallery('Guacamole', this)">Guacamole</button>
+      <button class="filter-btn" onclick="filterGallery('Together', this)">Together</button>
+    </div>
+    <div class="gallery-grid" id="gallery-grid"></div>
+    <div style="margin-top:2.5rem; background:var(--blue); border-radius:var(--radius); padding:1.5rem 2rem; text-align:center; color:#1A4E8A;">
+      <p style="font-size:0.9rem; font-weight:500;">📸 Replace the emoji placeholders above with your real photos by adding <code style="background:rgba(255,255,255,0.5); padding:2px 6px; border-radius:4px;">img</code> tags pointing to your image files.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== BEAUTIFULLY DIFFERENT PAGE ===== -->
+<div id="page-different" class="page">
+  <div style="background:var(--white); border-bottom:1px solid var(--border); padding:4rem 2rem;">
+    <div style="max-width:780px; margin:0 auto; text-align:center; margin-bottom:3rem;">
+      <div style="display:inline-block; background:#EAF5E4; color:#2D6B1A; font-size:0.72rem; font-weight:500; letter-spacing:0.09em; text-transform:uppercase; padding:6px 18px; border-radius:50px; margin-bottom:1.25rem;">Not standard. Better.</div>
+      <h2 style="font-family:'Playfair Display',serif; font-size:clamp(2rem,5vw,3rem); color:var(--ink); line-height:1.2; margin-bottom:1rem;">Beautifully <em style="color:#2E6BAD; font-style:italic;">different</em></h2>
+      <p style="font-size:1rem; color:var(--muted); max-width:580px; margin:0 auto; line-height:1.75;">Our Frenchies don't meet the breed standard — and that's exactly what makes them extraordinary. Every tail, every floppy ear, every long snout is a mark of health, joy, and a life lived without compromise.</p>
+    </div>
+
+    <div style="max-width:960px; margin:0 auto;" class="diff-grid">
+      <div class="diff-card">
+        <div style="font-size:2.5rem; margin-bottom:0.75rem;">🐾</div>
+        <div style="display:inline-block; background:#E0EEFF; color:#1A4E8A; font-size:0.7rem; font-weight:500; padding:3px 12px; border-radius:50px; margin-bottom:0.75rem; text-transform:uppercase; letter-spacing:0.05em;">Natural tails</div>
+        <h3>They wag. Fully, freely, joyfully.</h3>
+        <p style="margin-top:0.5rem;">Most French Bulldogs are born with a screw tail — a result of selective breeding that can cause spinal issues and painful skin fold infections. Our dogs (everyone except Nugget!) have natural, full tails. They communicate, they wag, and their spines stay healthier for it. Biscuit's tail in particular is a wonder — impossibly long, like it was borrowed from a much bigger dog.</p>
+        <div class="health-badge"><div class="health-dot"></div>Health benefit: reduced spinal & skin complications</div>
+      </div>
+
+      <div class="diff-card">
+        <div style="font-size:2.5rem; margin-bottom:0.75rem;">🐶</div>
+        <div style="display:inline-block; background:#EAF5E4; color:#2D6B1A; font-size:0.7rem; font-weight:500; padding:3px 12px; border-radius:50px; margin-bottom:0.75rem; text-transform:uppercase; letter-spacing:0.05em;">Floppy ears</div>
+        <h3>The softest ears you'll ever touch.</h3>
+        <p style="margin-top:0.5rem;">Three of our boys — Biscuit, Oreo, and Guacamole — were born with soft, floppy ears instead of the classic erect bat ears. They may not match the show ring look, but they are velvety, endearing, and give each pup a look entirely their own. Some may stand with age. Some won't. Either way, we are obsessed.</p>
+        <div class="health-badge"><div class="health-dot"></div>A natural variation — not a defect</div>
+      </div>
+
+      <div class="diff-card">
+        <div style="font-size:2.5rem; margin-bottom:0.75rem;">👃</div>
+        <div style="display:inline-block; background:#FAD98A; color:#7A5000; font-size:0.7rem; font-weight:500; padding:3px 12px; border-radius:50px; margin-bottom:0.75rem; text-transform:uppercase; letter-spacing:0.05em;">Crunchy's long snout</div>
+        <h3>She breathes easy. Really easy.</h3>
+        <p style="margin-top:0.5rem;">French Bulldogs are a brachycephalic breed — their flat faces cause chronic breathing difficulties, overheating, and sleep apnea. Crunchy's longer snout means wider nostrils, more airway, and a dog who can actually breathe comfortably. She is our healthiest breather and our proudest, most regal mama.</p>
+        <div class="health-badge"><div class="health-dot"></div>Health benefit: better airway, less overheating</div>
+      </div>
+
+      <div class="diff-card">
+        <div style="font-size:2.5rem; margin-bottom:0.75rem;">🦶</div>
+        <div style="display:inline-block; background:#DDD4F5; color:#4A3A9A; font-size:0.7rem; font-weight:500; padding:3px 12px; border-radius:50px; margin-bottom:0.75rem; text-transform:uppercase; letter-spacing:0.05em;">Crunchy's extra toe</div>
+        <h3>A little bonus feature.</h3>
+        <p style="margin-top:0.5rem;">Crunchy arrived with one extra toe — a polydactyl trait that is rare and utterly charming. It doesn't slow her down one bit. If anything, she seems to know it makes her even more special. She's already the queen of the house; the extra toe is just a crown jewel.</p>
+        <div class="health-badge"><div class="health-dot"></div>Rare & harmless — just uniquely her</div>
+      </div>
+
+      <div class="diff-card">
+        <div style="font-size:2.5rem; margin-bottom:0.75rem;">👁️</div>
+        <div style="display:inline-block; background:#C5E8D8; color:#1B6B4A; font-size:0.7rem; font-weight:500; padding:3px 12px; border-radius:50px; margin-bottom:0.75rem; text-transform:uppercase; letter-spacing:0.05em;">Crunchy's wall eye</div>
+        <h3>She sees everything — her way.</h3>
+        <p style="margin-top:0.5rem;">Crunchy has a slight wall eye, which only adds to the legendary side-eye she gives so freely. Her gaze is regal, knowing, and just a little bit theatrical. She sees the world from her own angle — which is exactly how she rules it.</p>
+        <div class="health-badge"><div class="health-dot"></div>Cosmetic only — no impact on vision or health</div>
+      </div>
+    </div>
+
+    <div style="max-width:960px; margin:0 auto;" class="phil-box">
+      <div style="font-size:2rem; flex-shrink:0;">💚</div>
+      <div>
+        <h3 style="font-family:'Playfair Display',serif; font-size:1.2rem; color:#1A4A0A; margin-bottom:0.4rem;">Our philosophy: health over conformation</h3>
+        <p style="font-size:0.875rem; color:#3A6B28; line-height:1.75; margin:0;">We believe a dog's worth isn't measured by how closely they match a breed standard written decades ago. It's measured in tail wags, in deep sleeps, in breath taken easily on a warm afternoon. Our Frenchies are proof that the traits once called "faults" are often the body's way of staying well. We're not breeding away from health — we're breeding toward it.</p>
+      </div>
+    </div>
+
+    <div style="max-width:960px; margin:2rem auto 0; background:var(--white); border-radius:var(--radius); padding:2rem; border:1px solid var(--border);">
+      <h3 style="font-family:'Playfair Display',serif; font-size:1.2rem; color:var(--ink); margin-bottom:1.25rem; text-align:center;">At a glance: what makes each of them beautifully different</h3>
+      <div class="quirks-grid">
+        <div class="quirk-item"><div class="quirk-icon">🐕</div><div class="quirk-title">Crunchy</div><div class="quirk-desc">Long snout · Extra toe · Natural tail · Wall eye · Alpha</div></div>
+        <div class="quirk-item"><div class="quirk-icon">🐶</div><div class="quirk-title">Nugget</div><div class="quirk-desc">Blue eyes · No tail · Goofball energy · Best kisser</div></div>
+        <div class="quirk-item"><div class="quirk-icon">🐾</div><div class="quirk-title">Cookie</div><div class="quirk-desc">Natural tail · Pied merle · Silent guardian · Super fast</div></div>
+        <div class="quirk-item"><div class="quirk-icon">🐶</div><div class="quirk-title">Biscuit</div><div class="quirk-desc">Floppy ears · Longest tail ever · Very vocal · Shadow dog</div></div>
+        <div class="quirk-item"><div class="quirk-icon">🐕</div><div class="quirk-title">Oreo</div><div class="quirk-desc">Floppy ears · Natural tail · O marking · Most handsome</div></div>
+        <div class="quirk-item"><div class="quirk-icon">🐾</div><div class="quirk-title">Guacamole</div><div class="quirk-desc">Floppy ears · Natural tail · Old soul · Labrador energy</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== JOURNAL PAGE ===== -->
+<div id="page-journal" class="page">
+  <div class="section">
+    <div class="section-header"><h2>Our journal</h2></div>
+    <div style="display:flex; gap:8px; margin-bottom:0.75rem; flex-wrap:wrap;">
+      <span style="font-size:0.8rem; color:var(--muted); font-weight:500; line-height:36px; padding-right:4px;">Group by:</span>
+      <button class="filter-btn active" onclick="setGroupBy('none', this)">All</button>
+      <button class="filter-btn" onclick="setGroupBy('date', this)">Date</button>
+      <button class="filter-btn" onclick="setGroupBy('topic', this)">Topic</button>
+    </div>
+    <div style="display:flex; gap:8px; margin-bottom:2rem; flex-wrap:wrap;" id="topic-filters">
+      <button class="filter-btn active" onclick="filterPosts('all', this)">Everything</button>
+      <button class="filter-btn" onclick="filterPosts('Adventures', this)">Adventures</button>
+      <button class="filter-btn" onclick="filterPosts('Health & Care', this)">Health & Care</button>
+      <button class="filter-btn" onclick="filterPosts('Thoughts', this)">Thoughts</button>
+      <button class="filter-btn" onclick="filterPosts('Training', this)">Training</button>
+      <button class="filter-btn" onclick="filterPosts('Special Moments', this)">Special Moments</button>
+    </div>
+    <div id="journal-content"></div>
+  </div>
+</div>
+
+<!-- ===== ABOUT PAGE ===== -->
+<div id="page-about" class="page">
+  <div class="section">
+    <div class="about-layout">
+      <div class="about-photo">🤗</div>
+      <div class="about-text">
+        <h2>Hello, from our little big family</h2>
+        <p>Welcome to The Frenchie Bunch — a place where I share the everyday chaos, love, and laughter of raising six French Bulldogs who are perfectly, beautifully imperfect.</p>
+        <p>It started with Crunchy, our regal, wall-eyed, long-snouted queen. Then came Nugget — goofy, blue-eyed, and perpetually hungry. And then their puppies arrived: Cookie, Biscuit, Oreo, and Guacamole. Six dogs. Zero personal space. Infinite joy.</p>
+        <p>This site is my little corner of the internet to document their adventures, celebrate what makes them unique, and share why we believe health always comes before a breed standard.</p>
+        <div class="stats-row">
+          <div class="stat"><div class="stat-number">6</div><div class="stat-label">Frenchies</div></div>
+          <div class="stat"><div class="stat-number">5</div><div class="stat-label">Natural tails</div></div>
+          <div class="stat"><div class="stat-number">∞</div><div class="stat-label">Snuggles</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">🐾 The Frenchie Bunch</div>
+  <p style="margin-top:0.5rem; color:rgba(250,250,247,0.55); font-size:0.8rem;">Crunchy · Nugget · Cookie · Biscuit · Oreo · Guacamole</p>
+  <p style="margin-top:0.25rem; color:rgba(250,250,247,0.35); font-size:0.75rem;">Made with love. Tails, floppy ears, long snouts and all.</p>
+</footer>
+
+<!-- DOG MODAL -->
+<div class="modal-overlay" id="dog-modal" onclick="if(event.target===this)closeDogModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-name"></h3>
+      <button class="modal-close" onclick="closeDogModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-photo" id="modal-photo"></div>
+      <div class="modal-descriptor" id="modal-descriptor"></div>
+      <div class="modal-bio" id="modal-bio"></div>
+      <div class="traits-row" id="modal-traits" style="margin-bottom:1.25rem;"></div>
+      <div id="modal-details"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const dogs = [
+  {
+    name: "Crunchy",
+    emoji: "🐕",
+    color: "#FFF3D0",
+    role: "♀ Dam · Alpha",
+    roleBg: "#FAD98A", roleColor: "#7A5000",
+    descriptor: "Pied fawn masked · Long snout · Extra toe · Slightly wall-eyed",
+    bio: "Crunchy is regal, watchful, and thoroughly unbothered. She gives the most magnificent side-eye and carries herself like royalty — because she is. She is the alpha, the shadow dog, the heart dog. She chose her person and she never lets them out of sight. If she were a person, she'd be a nurse: calm in a crisis, endlessly attentive, always knowing who in the room needs her most.",
+    traits: [
+      { label:"👃 Long snout", bg:"#EAF5E4", color:"#2D6B1A" },
+      { label:"🐾 Natural tail", bg:"#EAF5E4", color:"#2D6B1A" },
+      { label:"🦶 Extra toe", bg:"#EAF5E4", color:"#2D6B1A" },
+      { label:"👁️ Wall-eyed", bg:"#E0EEFF", color:"#1A4E8A" },
+      { label:"👑 The alpha", bg:"#FAD98A", color:"#7A5000" },
+      { label:"🩺 The caregiver", bg:"#FAD98A", color:"#7A5000" },
+    ],
+    details: [["Coat","Pied fawn masked"],["Eyes","Slightly wall-eyed"],["Special traits","Long snout, extra toe, natural tail"],["Personality","Regal, caring, observant"],["Superpower","Gives the best side-eye known to dogs"]]
+  },
+  {
+    name: "Nugget",
+    emoji: "🐶",
+    color: "#E8F0FF",
+    role: "♂ Sire · Goofball",
+    roleBg: "#C2D9F5", roleColor: "#1A4E8A",
+    descriptor: "Pied merle · Bright blue eyes",
+    bio: "Nugget is perpetually excited, perpetually hungry, and perpetually ready to jump on you and lick your entire face. He is the world's most enthusiastic greeter and the best kisser in the household by unanimous vote. His bright blue eyes can melt anyone. No tail — but he makes up for it in pure, unfiltered enthusiasm.",
+    traits: [
+      { label:"💙 Blue eyes", bg:"#E0EEFF", color:"#1A4E8A" },
+      { label:"🦘 Eager jumper", bg:"#DDD4F5", color:"#4A3A9A" },
+      { label:"😘 Best kisser", bg:"#C5E8D8", color:"#1B6B4A" },
+      { label:"🍗 Always hungry", bg:"#FAD98A", color:"#7A5000" },
+    ],
+    details: [["Coat","Pied merle"],["Eyes","Bright blue"],["Tail","No tail"],["Personality","Goofy, hungry, loving"],["Superpower","World-class licker"]]
+  },
+  {
+    name: "Cookie",
+    emoji: "🐾",
+    color: "#E0F2FF",
+    role: "♀ Girl",
+    roleBg: "#FAD98A", roleColor: "#7A5000",
+    descriptor: "Pied merle · Sweet tomboy",
+    bio: "Cookie runs like a bullet, leaps from heights that would give you a heart attack, and gets along with absolutely everyone. She almost never barks — unless something sounds suspicious, and then she is all business. Quietly, she might be the most capable guard dog you've never hired. Sweet, fast, and fearless.",
+    traits: [
+      { label:"🐾 Natural tail", bg:"#EAF5E4", color:"#2D6B1A" },
+      { label:"🦅 High jumper", bg:"#E0EEFF", color:"#1A4E8A" },
+      { label:"🤫 Silent guardian", bg:"#C5E8D8", color:"#1B6B4A" },
+      { label:"⚡ Lightning fast", bg:"#DDD4F5", color:"#4A3A9A" },
+    ],
+    details: [["Coat","Pied merle"],["Ears","Standard"],["Personality","Energetic, sweet, calm"],["Superpower","Can jump from anywhere and land perfectly"],["Bark style","Rarely — but meaningful"]]
+  },
+  {
+    name: "Biscuit",
+    emoji: "🐶",
+    color: "#DFFAEF",
+    role: "♂ Boy",
+    roleBg: "#C2D9F5", roleColor: "#1A4E8A",
+    descriptor: "Pied merle · Floppy ears · The longest tail",
+    bio: "Biscuit has opinions and he will share them — loudly. He is as vocal as he is loyal, and he chose his person from day one and never wavered. His tail is the longest in the litter, impossibly long, like it was borrowed from a much bigger dog and simply pinned on for the occasion. A shadow dog in the making.",
+    traits: [
+      { label:"🐾 Longest tail", bg:"#EAF5E4", color:"#2D6B1A" },
+      { label:"🐶 Floppy ears", bg:"#E0EEFF", color:"#1A4E8A" },
+      { label:"📢 Very vocal", bg:"#FAD98A", color:"#7A5000" },
+      { label:"🫂 Shadow dog", bg:"#DDD4F5", color:"#4A3A9A" },
+    ],
+    details: [["Coat","Pied merle"],["Ears","Floppy"],["Tail","Longest in the litter"],["Personality","Vocal, loyal, expressive"],["Superpower","Always knows where you are"]]
+  },
+  {
+    name: "Oreo",
+    emoji: "🐕",
+    color: "#F0EEFF",
+    role: "♂ Boy",
+    roleBg: "#C2D9F5", roleColor: "#1A4E8A",
+    descriptor: "Pied brindle · Floppy ears · Natural O marking on back",
+    bio: "Oreo arrived already wearing his signature — a perfect O on his back, like nature signed its own masterpiece. He is the most handsome puppy boy, and he carries it with the quiet confidence of someone who knows exactly how good-looking he is. Effortlessly cool. Breathtakingly marked.",
+    traits: [
+      { label:"🐾 Natural tail", bg:"#EAF5E4", color:"#2D6B1A" },
+      { label:"🐶 Floppy ears", bg:"#E0EEFF", color:"#1A4E8A" },
+      { label:"⭕ The O marking", bg:"#FAD98A", color:"#7A5000" },
+      { label:"✨ Most handsome", bg:"#DDD4F5", color:"#4A3A9A" },
+    ],
+    details: [["Coat","Pied brindle"],["Ears","Floppy"],["Marking","Natural O on back"],["Personality","Confident, handsome, calm"],["Superpower","Born with his own signature"]]
+  },
+  {
+    name: "Guacamole",
+    emoji: "🐾",
+    color: "#FFF8E8",
+    role: "♂ Boy",
+    roleBg: "#C2D9F5", roleColor: "#1A4E8A",
+    descriptor: "Pied brindle · Floppy ears · Old soul",
+    bio: "Guacamole has the energy of a Labrador and the wisdom of someone twice his age. He speaks when he has something to say, takes life at his own gentle pace, and radiates a deep, unshakeable calm. He is the philosopher of the litter — chill, knowing, and inexplicably wise for a puppy who still trips over his own feet sometimes.",
+    traits: [
+      { label:"🐾 Natural tail", bg:"#EAF5E4", color:"#2D6B1A" },
+      { label:"🐶 Floppy ears", bg:"#E0EEFF", color:"#1A4E8A" },
+      { label:"🧘 Ultra chill", bg:"#C5E8D8", color:"#1B6B4A" },
+      { label:"🧠 Old soul", bg:"#FAD98A", color:"#7A5000" },
+    ],
+    details: [["Coat","Pied brindle"],["Ears","Floppy"],["Personality","Calm, wise, vocal when it counts"],["Energy","Labrador soul in a Frenchie body"],["Superpower","Makes everyone around him relax"]]
+  }
+];
+
+const galleryPhotos = [
+  { emoji:"🐕", bg:"#FFF3D0", tag:"Crunchy", caption:"Crunchy giving her legendary side-eye" },
+  { emoji:"🐶", bg:"#E8F0FF", tag:"Nugget", caption:"Nugget mid-lick, as always" },
+  { emoji:"🐾", bg:"#E0F2FF", tag:"Cookie", caption:"Cookie ready to bolt" },
+  { emoji:"🐶", bg:"#DFFAEF", tag:"Biscuit", caption:"Biscuit and that magnificent tail" },
+  { emoji:"🐕", bg:"#F0EEFF", tag:"Oreo", caption:"Oreo showing off his O" },
+  { emoji:"🐾", bg:"#FFF8E8", tag:"Guacamole", caption:"Guacamole being deeply chill" },
+  { emoji:"🐶🐕🐾", bg:"#E0ECFF", tag:"Together", caption:"The whole squad — nap time", wide:true },
+  { emoji:"🐕", bg:"#FFF0D8", tag:"Crunchy", caption:"Crunchy on patrol" },
+  { emoji:"🐶", bg:"#E4F5FF", tag:"Nugget", caption:"Nugget being very hungry" },
+  { emoji:"🐾🐶", bg:"#E8FAFF", tag:"Together", caption:"Morning chaos at breakfast" },
+  { emoji:"🐶🐕🐾🐶🐕🐾", bg:"#EAF5E4", tag:"Together", caption:"All six at once — good luck", wide:true },
+  { emoji:"🐕", bg:"#FFF8E0", tag:"Oreo", caption:"Oreo's signature O up close" },
+];
+
+const posts = [
+  { title:"Taking all six to the park — a survival guide", excerpt:"Six Frenchies in public sounds like a great idea until it actually happens. Nugget jumped on three strangers, Cookie vanished, and Guacamole found a sunny spot and refused to leave.", topic:"Adventures", date:"April 28, 2025", month:"April 2025", emoji:"🌳", bg:"#C5E8D8", readTime:"5 min read" },
+  { title:"Crunchy's latest checkup — and why her snout is her superpower", excerpt:"The vet said it again: Crunchy's longer snout makes her one of the healthiest-breathing Frenchies they've seen. We already knew.", topic:"Health & Care", date:"April 20, 2025", month:"April 2025", emoji:"🩺", bg:"#C2D9F5", readTime:"4 min read" },
+  { title:"What six dogs taught me about slowing down", excerpt:"There's something about six snoring Frenchies all around you that makes the world feel genuinely okay. Guacamole especially.", topic:"Thoughts", date:"April 14, 2025", month:"April 2025", emoji:"💭", bg:"#DDD4F5", readTime:"6 min read" },
+  { title:"Teaching Cookie that not every noise is an emergency", excerpt:"Cookie is the world's most selective barker. When she does bark, something is definitely up. Training her to stand down has been... humbling.", topic:"Training", date:"March 30, 2025", month:"March 2025", emoji:"🎓", bg:"#FAD98A", readTime:"3 min read" },
+  { title:"Biscuit's tail has entered the chat", excerpt:"We measured it. It is objectively too long for his body. It seems pinned on. The vet laughed. We are obsessed. 10/10 best tail.", topic:"Special Moments", date:"March 15, 2025", month:"March 2025", emoji:"🎉", bg:"#BEE0F5", readTime:"3 min read" },
+  { title:"Nugget ate something unidentifiable. Again.", excerpt:"We don't know what it was. The vet doesn't know what it was. Nugget looked extremely pleased with himself. He is fine. We are not.", topic:"Adventures", date:"March 10, 2025", month:"March 2025", emoji:"🍗", bg:"#FDDBC2", readTime:"3 min read" },
+];
+
+const topicColors = {
+  "Adventures": { bg:"#C5E8D8", text:"#1B6B4A" },
+  "Health & Care": { bg:"#C2D9F5", text:"#1A4E8A" },
+  "Thoughts": { bg:"#DDD4F5", text:"#4A3A9A" },
+  "Training": { bg:"#FAD98A", text:"#7A5000" },
+  "Special Moments": { bg:"#BEE0F5", text:"#0F4A7A" },
+};
+
+let currentFilter = 'all';
+let currentGroupBy = 'none';
+let galleryFilter = 'all';
+
+function createDogCard(dog, idx) {
+  return `<div class="dog-card" onclick="openDogModal(${idx})">
+    <div class="dog-card-photo" style="background:${dog.color}">
+      <span style="font-size:5rem">${dog.emoji}</span>
+      <span class="dog-card-role" style="background:${dog.roleBg};color:${dog.roleColor}">${dog.role}</span>
+    </div>
+    <div class="dog-card-body">
+      <h3>${dog.name}</h3>
+      <div class="descriptor">${dog.descriptor}</div>
+      <div class="traits-row">${dog.traits.slice(0,3).map(t=>`<span class="trait" style="background:${t.bg};color:${t.color}">${t.label}</span>`).join('')}</div>
+    </div>
+  </div>`;
+}
+
+function createPostCard(post) {
+  const tc = topicColors[post.topic] || { bg:'#F0F0EE', text:'#555' };
+  return `<div class="post-card">
+    <div class="post-card-banner" style="background:${post.bg}">${post.emoji}</div>
+    <div class="post-card-body">
+      <div class="post-card-meta">
+        <span class="post-tag" style="background:${tc.bg};color:${tc.text}">${post.topic}</span>
+        <span>${post.date}</span> <span>·</span> <span>${post.readTime}</span>
+      </div>
+      <h3>${post.title}</h3>
+      <p>${post.excerpt}</p>
+    </div>
+  </div>`;
+}
+
+function renderHomeDogs() {
+  document.getElementById('home-dogs').innerHTML = dogs.slice(0,3).map((d,i)=>createDogCard(d,i)).join('');
+}
+
+function renderAllDogs() {
+  document.getElementById('parent-dogs').innerHTML = dogs.slice(0,2).map((d,i)=>createDogCard(d,i)).join('');
+  document.getElementById('puppy-dogs').innerHTML = dogs.slice(2).map((d,i)=>createDogCard(d,i+2)).join('');
+}
+
+function renderHomePosts() {
+  document.getElementById('home-posts').innerHTML = posts.slice(0,3).map(createPostCard).join('');
+}
+
+function renderGallery() {
+  const items = galleryFilter === 'all' ? galleryPhotos : galleryPhotos.filter(p => p.tag === galleryFilter);
+  document.getElementById('gallery-grid').innerHTML = items.map(p =>
+    `<div class="gallery-item${p.wide?' wide':''}" style="background:${p.bg}">
+      <span>${p.emoji}</span>
+      <div class="gallery-caption">${p.caption}</div>
+    </div>`
+  ).join('');
+}
+
+function filterGallery(tag, btn) {
+  galleryFilter = tag;
+  document.querySelectorAll('#page-gallery .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderGallery();
+}
+
+function renderJournal() {
+  const container = document.getElementById('journal-content');
+  let filtered = currentFilter === 'all' ? posts : posts.filter(p => p.topic === currentFilter);
+  if (currentGroupBy === 'none') {
+    container.innerHTML = `<div class="blog-grid">${filtered.map(createPostCard).join('')}</div>`;
+  } else if (currentGroupBy === 'date') {
+    const byMonth = {};
+    filtered.forEach(p => { if(!byMonth[p.month]) byMonth[p.month]=[]; byMonth[p.month].push(p); });
+    container.innerHTML = Object.entries(byMonth).map(([month, ps]) =>
+      `<div style="margin-bottom:2.5rem">
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.3rem;margin-bottom:1.25rem;color:var(--muted)">${month}</h3>
+        <div class="blog-grid">${ps.map(createPostCard).join('')}</div>
+      </div>`
+    ).join('');
+  } else {
+    const byTopic = {};
+    filtered.forEach(p => { if(!byTopic[p.topic]) byTopic[p.topic]=[]; byTopic[p.topic].push(p); });
+    container.innerHTML = Object.entries(byTopic).map(([topic, ps]) => {
+      const tc = topicColors[topic] || { bg:'#F0F0EE', text:'#555' };
+      return `<div style="margin-bottom:2.5rem">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:1.25rem">
+          <span style="background:${tc.bg};color:${tc.text};padding:5px 16px;border-radius:50px;font-weight:500;font-size:0.875rem">${topic}</span>
+          <span style="color:var(--muted);font-size:0.82rem">${ps.length} post${ps.length>1?'s':''}</span>
+        </div>
+        <div class="blog-grid">${ps.map(createPostCard).join('')}</div>
+      </div>`;
+    }).join('');
+  }
+}
+
+function filterPosts(topic, btn) {
+  currentFilter = topic;
+  document.querySelectorAll('#topic-filters .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderJournal();
+}
+
+function setGroupBy(mode, btn) {
+  currentGroupBy = mode;
+  document.querySelectorAll('#page-journal > div > div:first-child .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('topic-filters').style.display = mode === 'topic' ? 'none' : 'flex';
+  renderJournal();
+}
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  document.getElementById('nav-'+name).classList.add('active');
+  window.scrollTo(0,0);
+  if(name==='dogs') renderAllDogs();
+  if(name==='gallery') renderGallery();
+  if(name==='journal') renderJournal();
+}
+
+function openDogModal(idx) {
+  const dog = dogs[idx];
+  document.getElementById('modal-name').textContent = dog.name;
+  const photo = document.getElementById('modal-photo');
+  photo.style.background = dog.color;
+  photo.textContent = dog.emoji;
+  document.getElementById('modal-descriptor').textContent = dog.descriptor;
+  document.getElementById('modal-bio').textContent = dog.bio;
+  document.getElementById('modal-traits').innerHTML = dog.traits.map(t =>
+    `<span class="trait" style="background:${t.bg};color:${t.color}">${t.label}</span>`
+  ).join('');
+  document.getElementById('modal-details').innerHTML = dog.details.map(([label,val]) =>
+    `<div class="detail-row"><span class="detail-label">${label}</span><span class="detail-value">${val}</span></div>`
+  ).join('');
+  document.getElementById('dog-modal').classList.add('open');
+}
+
+function closeDogModal() { document.getElementById('dog-modal').classList.remove('open'); }
+
+// Init
+renderHomeDogs();
+renderHomePosts();
+</script>
+
+</body>
+</html>
